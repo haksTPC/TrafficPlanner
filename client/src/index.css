@@ -4,18 +4,18 @@
 
 :root {
   --background: 0 0% 100%;
-  --foreground: 20 14.3% 4.1%;
-  --muted: 60 4.8% 95.9%;
-  --muted-foreground: 25 5.3% 44.7%;
+  --foreground: 220 10% 20%; /* Charcoal text */
+  --muted: 220 10% 95%;
+  --muted-foreground: 220 10% 40%;
   --popover: 0 0% 100%;
-  --popover-foreground: 20 14.3% 4.1%;
+  --popover-foreground: 220 10% 20%;
   --card: 0 0% 100%;
-  --card-foreground: 20 14.3% 4.1%;
-  --border: 20 5.9% 90%;
-  --input: 20 5.9% 90%;
+  --card-foreground: 220 10% 20%;
+  --border: 220 10% 90%;
+  --input: 220 10% 90%;
   --primary: 28 100% 50%; /* Orange FF7A00 */
   --primary-foreground: 0 0% 100%;
-  --secondary: 212 70% 24%; /* Navy 1A365D */
+  --secondary: 220 10% 30%; /* Charcoal 4D5663 instead of Navy */
   --secondary-foreground: 0 0% 100%;
   --accent: 28 100% 96%;
   --accent-foreground: 28 100% 30%;
@@ -30,19 +30,19 @@
 }
 
 .dark {
-  --background: 240 10% 3.9%;
+  --background: 220 10% 10%;
   --foreground: 0 0% 98%;
-  --muted: 240 3.7% 15.9%;
-  --muted-foreground: 240 5% 64.9%;
-  --popover: 240 10% 3.9%;
+  --muted: 220 10% 15%;
+  --muted-foreground: 220 10% 70%;
+  --popover: 220 10% 10%;
   --popover-foreground: 0 0% 98%;
-  --card: 240 10% 3.9%;
+  --card: 220 10% 10%;
   --card-foreground: 0 0% 98%;
-  --border: 240 3.7% 15.9%;
-  --input: 240 3.7% 15.9%;
+  --border: 220 10% 20%;
+  --input: 220 10% 20%;
   --primary: 28 100% 50%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 212 70% 24%;
+  --secondary: 220 10% 30%; /* Charcoal instead of Navy */
   --secondary-foreground: 0 0% 98%;
   --accent: 28 90% 15%;
   --accent-foreground: 28 100% 90%;

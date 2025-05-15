@@ -3,14 +3,15 @@ import { useState } from "react";
 import { LoginModal } from "./login-modal";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import { User, LogOut } from "lucide-react";
+import { User, LogOut, Shield, ClipboardList, Home } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 
 export function Header() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const { user, logoutMutation } = useAuth();
   const { toast } = useToast();
+  const [location] = useLocation();
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {
@@ -24,12 +25,44 @@ export function Header() {
     });
   };
 
+  const isActive = (path: string) => {
+    return location === path;
+  };
+
+  const navLinkClass = (path: string) => {
+    return `text-white transition-colors flex items-center px-3 py-2 text-sm rounded-md ${
+      isActive(path)
+        ? "bg-primary/20 font-medium"
+        : "hover:bg-secondary-foreground/20"
+    }`;
+  };
+
   return (
     <header className="bg-secondary text-white shadow-md">
       <div className="max-w-7xl mx-auto px-4 py-3 sm:px-6 lg:px-8 flex justify-between items-center">
-        <Link to="/">
-          <Logo />
-        </Link>
+        <div className="flex items-center">
+          <Link to="/">
+            <Logo />
+          </Link>
+          
+          {user && (
+            <nav className="ml-6 hidden md:flex items-center space-x-1">
+              <Link to="/" className={navLinkClass("/")}>
+                <Home className="h-4 w-4 mr-2" />
+                Home
+              </Link>
+              <Link to="/jobs" className={navLinkClass("/jobs")}>
+                <ClipboardList className="h-4 w-4 mr-2" />
+                My Jobs
+              </Link>
+              <Link to="/security" className={navLinkClass("/security")}>
+                <Shield className="h-4 w-4 mr-2" />
+                Security
+              </Link>
+            </nav>
+          )}
+        </div>
+        
         <div>
           {user ? (
             <div className="flex items-center gap-4">
