@@ -7,6 +7,21 @@ export const users = pgTable("users", {
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
   phone: text("phone").notNull(),
+  twoFactorSecret: text("two_factor_secret"),
+  twoFactorEnabled: boolean("two_factor_enabled").default(false),
+  currentChallenge: text("current_challenge"),
+});
+
+export const authenticators = pgTable("authenticators", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  credentialID: text("credential_id").notNull().unique(),
+  credentialPublicKey: text("credential_public_key").notNull(),
+  counter: integer("counter").notNull(),
+  credentialDeviceType: text("credential_device_type").notNull(),
+  credentialBackedUp: boolean("credential_backed_up").notNull(),
+  transports: text("transports").array(),
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 export const clients = pgTable("clients", {
@@ -91,3 +106,10 @@ export type JobFormData = z.infer<typeof jobFormSchema>;
 export type User = typeof users.$inferSelect;
 export type Client = typeof clients.$inferSelect;
 export type Job = typeof jobs.$inferSelect;
+export type Authenticator = typeof authenticators.$inferSelect;
+
+// 2FA verification schema
+export const verifyTotpSchema = z.object({
+  token: z.string().length(6, "Token must be 6 digits").regex(/^\d+$/, "Token must contain only numbers"),
+});
+export type VerifyTotpData = z.infer<typeof verifyTotpSchema>;

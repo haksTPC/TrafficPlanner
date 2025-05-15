@@ -1,11 +1,29 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
-import { Express } from "express";
+import { Express, Request, Response, NextFunction } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
-import { User as SelectUser } from "@shared/schema";
+import { User as SelectUser, verifyTotpSchema } from "@shared/schema";
+import { authenticator } from "otplib";
+import QRCode from "qrcode";
+import {
+  generateRegistrationOptions,
+  verifyRegistrationResponse,
+  generateAuthenticationOptions,
+  verifyAuthenticationResponse,
+} from "@simplewebauthn/server";
+import type {
+  RegistrationResponseJSON,
+  AuthenticationResponseJSON,
+  AuthenticatorDevice,
+} from "@simplewebauthn/server";
+
+// WebAuthn configuration
+const rpName = "The Traffic Plans Company";
+const rpID = process.env.RP_ID || "localhost";
+const origin = process.env.ORIGIN || `https://${rpID}:5000`;
 
 declare global {
   namespace Express {
