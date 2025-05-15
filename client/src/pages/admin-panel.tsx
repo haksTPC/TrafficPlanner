@@ -99,7 +99,7 @@ export default function AdminPanel() {
   };
 
   // Format date
-  const formatDate = (date: Date | null) => {
+  const formatDate = (date: Date | null | string) => {
     if (!date) return "";
     return format(new Date(date), "MMM d, yyyy h:mm a");
   };

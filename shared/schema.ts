@@ -6,11 +6,13 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
-  phone: text("phone").notNull(),
+  phone: text("phone").default(""),
   twoFactorSecret: text("two_factor_secret"),
   twoFactorEnabled: boolean("two_factor_enabled").default(false),
   currentChallenge: text("current_challenge"),
   role: text("role").default("user"), // 'user' or 'admin'
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const authenticators = pgTable("authenticators", {
@@ -32,6 +34,9 @@ export const clients = pgTable("clients", {
   abn: text("abn").notNull(),
   contactName: text("contact_name").notNull(),
   contactPosition: text("contact_position"),
+  phoneNumber: text("phone_number"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 export const jobs = pgTable("jobs", {
@@ -41,7 +46,8 @@ export const jobs = pgTable("jobs", {
   jobLocation: text("job_location").notNull(),
   urgency: text("urgency").notNull(),
   services: text("services").array().notNull(),
-  jobDescription: text("job_description").notNull(),
+  jobDescription: text("job_description"),
+  additionalDetails: text("additional_details"),
   attachments: text("attachments").array(),
   status: text("status").notNull().default("pending"),
   referenceNumber: text("reference_number"),

@@ -70,6 +70,131 @@ export class MemStorage implements IStorage {
     this.currentJobId = 1;
     this.currentAuthenticatorId = 1;
     this.currentNotificationId = 1;
+    
+    // Add seed data for demo
+    this.seedData();
+  }
+  
+  // Seed demo data
+  private seedData() {
+    // Create admin user
+    const adminUser: User = {
+      id: this.currentUserId++,
+      email: "admin@trafficplans.com.au",
+      password: "$2b$10$iUX7KDAIqDf81zUQT.7aGew02VQ9t4VjFVNQhE1NcmwD99qiKj3d2", // password is "password"
+      role: "admin",
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.users.set(adminUser.id, adminUser);
+    
+    // Create regular user
+    const regularUser: User = {
+      id: this.currentUserId++,
+      email: "user@example.com",
+      password: "$2b$10$iUX7KDAIqDf81zUQT.7aGew02VQ9t4VjFVNQhE1NcmwD99qiKj3d2", // password is "password"
+      role: "user",
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.users.set(regularUser.id, regularUser);
+    
+    // Create client for regular user
+    const client: Client = {
+      id: this.currentClientId++,
+      userId: regularUser.id,
+      companyName: "Example Construction",
+      abn: "123456789",
+      contactName: "John Smith",
+      contactPosition: "Project Manager",
+      phoneNumber: "0412345678",
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    this.clients.set(client.id, client);
+    
+    // Create some jobs
+    const job1: Job = {
+      id: this.currentJobId++,
+      userId: regularUser.id,
+      clientId: client.id,
+      referenceNumber: "TPC-1001",
+      jobLocation: "123 Main Street, Sydney NSW 2000",
+      additionalDetails: "Need traffic management for road closure during construction",
+      urgency: "high",
+      services: ["TRAFFIC MANAGEMENT PLANS", "CONSTRUCTION MANAGEMENT PLANS"],
+      status: "pending",
+      fileUrl: null,
+      createdAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000), // 5 days ago
+      updatedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000)
+    };
+    this.jobs.set(job1.id, job1);
+    
+    const job2: Job = {
+      id: this.currentJobId++,
+      userId: regularUser.id,
+      clientId: client.id,
+      referenceNumber: "TPC-1002",
+      jobLocation: "456 Park Avenue, Melbourne VIC 3000",
+      additionalDetails: "Swept path assessment needed for large vehicle access",
+      urgency: "medium",
+      services: ["SWEPT PATH ASSESSMENTS"],
+      status: "in progress",
+      fileUrl: null,
+      createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3 days ago
+      updatedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)  // Updated 2 days ago
+    };
+    this.jobs.set(job2.id, job2);
+    
+    const job3: Job = {
+      id: this.currentJobId++,
+      userId: regularUser.id,
+      clientId: client.id,
+      referenceNumber: "TPC-1003",
+      jobLocation: "789 Ocean Drive, Brisbane QLD 4000",
+      additionalDetails: "Traffic impact assessment for new commercial development",
+      urgency: "low",
+      services: ["TRAFFIC IMPACT ASSESSMENTS"],
+      status: "completed",
+      fileUrl: "https://example.com/files/traffic-impact-report.pdf",
+      createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000), // 10 days ago
+      updatedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000)   // Updated 1 day ago
+    };
+    this.jobs.set(job3.id, job3);
+    
+    // Create notifications
+    const notification1: Notification = {
+      id: this.currentNotificationId++,
+      userId: regularUser.id,
+      jobId: job2.id,
+      message: "Your job #TPC-1002 status has been updated to in progress",
+      type: "status_change",
+      isRead: false,
+      createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
+    };
+    this.notifications.set(notification1.id, notification1);
+    
+    const notification2: Notification = {
+      id: this.currentNotificationId++,
+      userId: regularUser.id,
+      jobId: job3.id,
+      message: "Your job #TPC-1003 status has been updated to completed",
+      type: "status_change",
+      isRead: true,
+      createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000)
+    };
+    this.notifications.set(notification2.id, notification2);
+    
+    const notification3: Notification = {
+      id: this.currentNotificationId++,
+      userId: regularUser.id,
+      jobId: job3.id,
+      message: "Your completed plan for job #TPC-1003 is now available for download",
+      type: "file_uploaded",
+      isRead: false,
+      createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000 + 1000 * 60 * 30) // 30 minutes after status change
+    };
+    this.notifications.set(notification3.id, notification3);
   }
 
   async getUser(id: number): Promise<User | undefined> {
