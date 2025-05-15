@@ -12,6 +12,7 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, userData: Partial<User>): Promise<User | undefined>;
+  getAdminUsers(): Promise<User[]>;
   
   // Client operations
   getClient(id: number): Promise<Client | undefined>;
@@ -22,14 +23,22 @@ export interface IStorage {
   // Job operations
   getJob(id: number): Promise<Job | undefined>;
   getJobsByUserId(userId: number): Promise<Job[]>;
+  getAllJobs(): Promise<Job[]>;
   createJob(job: InsertJob): Promise<Job>;
-  updateJob(id: number, job: Partial<InsertJob>): Promise<Job | undefined>;
+  updateJob(id: number, job: Partial<Job>): Promise<Job | undefined>;
   
   // WebAuthn operations
   getAuthenticatorsByUserId(userId: number): Promise<Authenticator[]>;
   getAuthenticatorByCredentialId(credentialId: string): Promise<Authenticator | undefined>;
   createAuthenticator(authenticator: Omit<Authenticator, 'id' | 'createdAt'>): Promise<Authenticator>;
   updateAuthenticator(id: number, authenticatorData: Partial<Authenticator>): Promise<Authenticator | undefined>;
+
+  // Notification operations
+  getNotificationsByUserId(userId: number): Promise<Notification[]>;
+  getUnreadNotificationsByUserId(userId: number): Promise<Notification[]>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  markNotificationAsRead(id: number): Promise<Notification | undefined>;
+  markAllNotificationsAsRead(userId: number): Promise<void>;
 
   sessionStore: session.Store;
 }
@@ -39,11 +48,13 @@ export class MemStorage implements IStorage {
   private clients: Map<number, Client>;
   private jobs: Map<number, Job>;
   private authenticators: Map<number, Authenticator>;
+  private notifications: Map<number, Notification>;
   sessionStore: session.Store;
   currentUserId: number;
   currentClientId: number;
   currentJobId: number;
   currentAuthenticatorId: number;
+  currentNotificationId: number;
 
   constructor() {
     this.users = new Map();

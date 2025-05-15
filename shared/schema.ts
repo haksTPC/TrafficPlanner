@@ -10,6 +10,7 @@ export const users = pgTable("users", {
   twoFactorSecret: text("two_factor_secret"),
   twoFactorEnabled: boolean("two_factor_enabled").default(false),
   currentChallenge: text("current_challenge"),
+  role: text("role").default("user"), // 'user' or 'admin'
 });
 
 export const authenticators = pgTable("authenticators", {
@@ -45,6 +46,18 @@ export const jobs = pgTable("jobs", {
   status: text("status").notNull().default("pending"),
   referenceNumber: text("reference_number"),
   createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+  fileUrl: text("file_url"), // URL to the completed plan file
+});
+
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  jobId: integer("job_id").references(() => jobs.id),
+  message: text("message").notNull(),
+  isRead: boolean("is_read").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  type: text("type").notNull(), // 'status_change', 'comment', etc.
 });
 
 // Insert schemas
@@ -52,6 +65,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
   password: true,
   phone: true,
+  role: true,
 });
 
 export const insertClientSchema = createInsertSchema(clients).omit({
@@ -61,7 +75,15 @@ export const insertClientSchema = createInsertSchema(clients).omit({
 export const insertJobSchema = createInsertSchema(jobs).omit({
   id: true,
   status: true,
-  referenceNumber: true,
+  referenceNumber: true, 
+  createdAt: true,
+  updatedAt: true,
+  fileUrl: true,
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  isRead: true,
   createdAt: true,
 });
 
@@ -99,6 +121,7 @@ export const jobFormSchema = z.object({
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type InsertClient = z.infer<typeof insertClientSchema>;
 export type InsertJob = z.infer<typeof insertJobSchema>;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type LoginData = z.infer<typeof loginSchema>;
 export type RegisterData = z.infer<typeof registerSchema>;
 export type JobFormData = z.infer<typeof jobFormSchema>;
@@ -107,6 +130,15 @@ export type User = typeof users.$inferSelect;
 export type Client = typeof clients.$inferSelect;
 export type Job = typeof jobs.$inferSelect;
 export type Authenticator = typeof authenticators.$inferSelect;
+export type Notification = typeof notifications.$inferSelect;
+
+// Notification type constants
+export const NotificationTypes = {
+  STATUS_CHANGE: 'status_change',
+  NEW_COMMENT: 'comment',
+  FILE_UPLOADED: 'file_uploaded',
+  NEW_JOB: 'new_job'
+};
 
 // 2FA verification schema
 export const verifyTotpSchema = z.object({
