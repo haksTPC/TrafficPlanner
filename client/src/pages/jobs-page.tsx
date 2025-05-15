@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { useAuth } from "@/hooks/use-auth";
-import { Redirect } from "wouter";
+import { Redirect, Link } from "wouter";
 import { Helmet } from "react-helmet";
 import { useQuery } from "@tanstack/react-query";
 import { Job } from "@shared/schema";
@@ -167,7 +167,9 @@ export default function JobsPage() {
                           </div>
                           
                           <div className="mt-2 flex justify-end">
-                            <Button size="sm" variant="outline">View Details</Button>
+                            <Link to={`/job/${job.id}`}>
+                              <Button size="sm" variant="outline">View Details</Button>
+                            </Link>
                           </div>
                         </div>
                       </CardContent>
@@ -239,8 +241,11 @@ export default function JobsPage() {
                             </div>
                           </div>
                           
-                          <div className="mt-2 flex justify-end">
-                            <Button size="sm" variant="outline">Download Plan</Button>
+                          <div className="mt-2 flex justify-end gap-2">
+                            <Link to={`/job/${job.id}`}>
+                              <Button size="sm" variant="outline">View Details</Button>
+                            </Link>
+                            <Button size="sm" variant="default">Download Plan</Button>
                           </div>
                         </div>
                       </CardContent>
