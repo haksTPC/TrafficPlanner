@@ -3,9 +3,10 @@ import { useState } from "react";
 import { LoginModal } from "./login-modal";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import { User, LogOut, Shield, ClipboardList, Home } from "lucide-react";
+import { User, LogOut, Shield, ClipboardList, Home, Settings } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "wouter";
+import { NotificationBell } from "./notifications";
 
 export function Header() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -59,6 +60,12 @@ export function Header() {
                 <Shield className="h-4 w-4 mr-2" />
                 Security
               </Link>
+              {user?.role === "admin" && (
+                <Link to="/admin" className={navLinkClass("/admin")}>
+                  <Settings className="h-4 w-4 mr-2" />
+                  Admin
+                </Link>
+              )}
             </nav>
           )}
         </div>
@@ -66,6 +73,7 @@ export function Header() {
         <div>
           {user ? (
             <div className="flex items-center gap-4">
+              <NotificationBell />
               <span className="text-sm font-medium hidden sm:inline-block">
                 {user.email}
               </span>

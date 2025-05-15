@@ -10,6 +10,7 @@ import SecuritySettingsPage from "@/pages/security-settings";
 import JobsPage from "@/pages/jobs-page";
 import JobDetailPage from "@/pages/job-detail-page";
 import NewJobPage from "@/pages/new-job-page";
+import AdminPanel from "@/pages/admin-panel";
 import { ProtectedRoute } from "./lib/protected-route";
 import { AuthProvider } from "./hooks/use-auth";
 import { ThemeProvider } from "@/components/theme-provider";
@@ -22,6 +23,7 @@ function Router() {
       <ProtectedRoute path="/jobs" component={JobsPage} />
       <ProtectedRoute path="/job/:id" component={JobDetailPage} />
       <ProtectedRoute path="/jobs/new" component={NewJobPage} />
+      <ProtectedRoute path="/admin" component={AdminPanel} />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>
