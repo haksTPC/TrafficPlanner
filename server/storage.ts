@@ -1,4 +1,4 @@
-import { users, clients, jobs, authenticators, type User, type Client, type Job, type Authenticator, type InsertUser, type InsertClient, type InsertJob } from "@shared/schema";
+import { users, clients, jobs, authenticators, notifications, type User, type Client, type Job, type Authenticator, type Notification, type InsertUser, type InsertClient, type InsertJob, type InsertNotification } from "@shared/schema";
 import session from "express-session";
 import createMemoryStore from "memorystore";
 import { nanoid } from "nanoid";
@@ -61,6 +61,7 @@ export class MemStorage implements IStorage {
     this.clients = new Map();
     this.jobs = new Map();
     this.authenticators = new Map();
+    this.notifications = new Map();
     this.sessionStore = new MemoryStore({
       checkPeriod: 86400000,
     });
@@ -68,6 +69,7 @@ export class MemStorage implements IStorage {
     this.currentClientId = 1;
     this.currentJobId = 1;
     this.currentAuthenticatorId = 1;
+    this.currentNotificationId = 1;
   }
 
   async getUser(id: number): Promise<User | undefined> {
@@ -87,10 +89,17 @@ export class MemStorage implements IStorage {
       id,
       twoFactorSecret: null,
       twoFactorEnabled: false,
-      currentChallenge: null 
+      currentChallenge: null,
+      role: insertUser.role || "user"
     };
     this.users.set(id, user);
     return user;
+  }
+  
+  async getAdminUsers(): Promise<User[]> {
+    return Array.from(this.users.values()).filter(
+      (user) => user.role === "admin"
+    );
   }
   
   async updateUser(id: number, userData: Partial<User>): Promise<User | undefined> {
@@ -137,6 +146,10 @@ export class MemStorage implements IStorage {
       (job) => job.userId === userId,
     );
   }
+  
+  async getAllJobs(): Promise<Job[]> {
+    return Array.from(this.jobs.values());
+  }
 
   async createJob(insertJob: InsertJob): Promise<Job> {
     const id = this.currentJobId++;
@@ -146,7 +159,10 @@ export class MemStorage implements IStorage {
       id, 
       status: "pending", 
       referenceNumber,
-      createdAt: new Date()
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      fileUrl: null,
+      attachments: insertJob.attachments || null
     };
     this.jobs.set(id, job);
     return job;
@@ -192,6 +208,53 @@ export class MemStorage implements IStorage {
     const updatedAuthenticator = { ...authenticator, ...authenticatorData };
     this.authenticators.set(id, updatedAuthenticator);
     return updatedAuthenticator;
+  }
+
+  // Notification methods
+  async getNotificationsByUserId(userId: number): Promise<Notification[]> {
+    return Array.from(this.notifications.values()).filter(
+      (notification) => notification.userId === userId
+    ).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async getUnreadNotificationsByUserId(userId: number): Promise<Notification[]> {
+    return Array.from(this.notifications.values()).filter(
+      (notification) => notification.userId === userId && !notification.isRead
+    ).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const id = this.currentNotificationId++;
+    const newNotification: Notification = {
+      ...notification,
+      id,
+      isRead: false,
+      createdAt: new Date()
+    };
+    this.notifications.set(id, newNotification);
+    return newNotification;
+  }
+
+  async markNotificationAsRead(id: number): Promise<Notification | undefined> {
+    const notification = this.notifications.get(id);
+    if (!notification) return undefined;
+    
+    const updatedNotification = { ...notification, isRead: true };
+    this.notifications.set(id, updatedNotification);
+    return updatedNotification;
+  }
+
+  async markAllNotificationsAsRead(userId: number): Promise<void> {
+    const userNotifications = await this.getNotificationsByUserId(userId);
+    
+    for (const notification of userNotifications) {
+      if (!notification.isRead) {
+        this.notifications.set(notification.id, {
+          ...notification,
+          isRead: true
+        });
+      }
+    }
   }
 }
 

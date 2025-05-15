@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth } from "./auth";
-import { insertClientSchema, insertJobSchema } from "@shared/schema";
+import { insertClientSchema, insertJobSchema, insertNotificationSchema, NotificationTypes } from "@shared/schema";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -15,6 +15,19 @@ const upload = multer({
     fileSize: 5 * 1024 * 1024, // limit to 5MB
   },
 });
+
+// Middleware to check if user is an admin
+function isAdmin(req: any, res: any, next: any) {
+  if (!req.isAuthenticated()) {
+    return res.status(401).send("Not authenticated");
+  }
+  
+  if (req.user.role !== "admin") {
+    return res.status(403).send("Not authorized");
+  }
+  
+  next();
+}
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Sets up /api/register, /api/login, /api/logout, /api/user
@@ -129,6 +142,159 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.status(201).json(job);
     } catch (error) {
       console.error("Error creating job:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Admin routes
+  // Get all jobs (admin only)
+  app.get("/api/admin/jobs", isAdmin, async (req, res) => {
+    try {
+      const jobs = await storage.getAllJobs();
+      return res.json(jobs);
+    } catch (error) {
+      console.error("Error fetching all jobs:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get specific job (admin or job owner)
+  app.get("/api/jobs/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).send("Not authenticated");
+    
+    try {
+      const jobId = parseInt(req.params.id);
+      if (isNaN(jobId)) {
+        return res.status(400).json({ message: "Invalid job ID" });
+      }
+      
+      const job = await storage.getJob(jobId);
+      
+      if (!job) {
+        return res.status(404).json({ message: "Job not found" });
+      }
+      
+      // Only allow access to the user's own jobs or admin
+      if (job.userId !== req.user.id && req.user.role !== "admin") {
+        return res.status(403).json({ message: "Not authorized to view this job" });
+      }
+      
+      return res.json(job);
+    } catch (error) {
+      console.error("Error fetching job:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Update job status (admin only)
+  app.patch("/api/admin/jobs/:id", isAdmin, async (req, res) => {
+    try {
+      const jobId = parseInt(req.params.id);
+      if (isNaN(jobId)) {
+        return res.status(400).json({ message: "Invalid job ID" });
+      }
+      
+      const job = await storage.getJob(jobId);
+      
+      if (!job) {
+        return res.status(404).json({ message: "Job not found" });
+      }
+      
+      const { status, fileUrl } = req.body;
+      const updateData: Partial<any> = {};
+      
+      if (status) updateData.status = status;
+      if (fileUrl) updateData.fileUrl = fileUrl;
+      
+      updateData.updatedAt = new Date();
+      
+      const updatedJob = await storage.updateJob(jobId, updateData);
+      
+      // Create notification for the job owner
+      if (status && status !== job.status) {
+        await storage.createNotification({
+          userId: job.userId,
+          jobId: job.id,
+          message: `Your job #${job.referenceNumber} status has been updated to ${status}`,
+          type: NotificationTypes.STATUS_CHANGE
+        });
+      }
+      
+      if (fileUrl && !job.fileUrl) {
+        await storage.createNotification({
+          userId: job.userId,
+          jobId: job.id,
+          message: `Your completed plan for job #${job.referenceNumber} is now available for download`,
+          type: NotificationTypes.FILE_UPLOADED
+        });
+      }
+      
+      return res.json(updatedJob);
+    } catch (error) {
+      console.error("Error updating job:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Notification routes
+  // Get user's notifications
+  app.get("/api/notifications", async (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).send("Not authenticated");
+    
+    try {
+      const notifications = await storage.getNotificationsByUserId(req.user.id);
+      return res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Get unread notifications count
+  app.get("/api/notifications/unread", async (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).send("Not authenticated");
+    
+    try {
+      const notifications = await storage.getUnreadNotificationsByUserId(req.user.id);
+      return res.json({ count: notifications.length });
+    } catch (error) {
+      console.error("Error fetching unread notifications:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Mark notification as read
+  app.patch("/api/notifications/:id", async (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).send("Not authenticated");
+    
+    try {
+      const notificationId = parseInt(req.params.id);
+      if (isNaN(notificationId)) {
+        return res.status(400).json({ message: "Invalid notification ID" });
+      }
+      
+      const notification = await storage.markNotificationAsRead(notificationId);
+      
+      if (!notification) {
+        return res.status(404).json({ message: "Notification not found" });
+      }
+      
+      return res.json(notification);
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Mark all notifications as read
+  app.post("/api/notifications/mark-all-read", async (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).send("Not authenticated");
+    
+    try {
+      await storage.markAllNotificationsAsRead(req.user.id);
+      return res.json({ success: true });
+    } catch (error) {
+      console.error("Error marking all notifications as read:", error);
       return res.status(500).json({ message: "Internal server error" });
     }
   });
