@@ -25,7 +25,7 @@
   --success-foreground: 0 0% 100%;
   --warning: 38 92% 50%;
   --warning-foreground: 0 0% 100%;
-  --ring: 28 100% 50%;
+  --ring: 33 100% 50%;
   --radius: 0.5rem;
 }
 
@@ -40,19 +40,19 @@
   --card-foreground: 0 0% 98%;
   --border: 220 10% 20%;
   --input: 220 10% 20%;
-  --primary: 28 100% 50%;
+  --primary: 33 100% 50%;
   --primary-foreground: 0 0% 100%;
   --secondary: 220 10% 30%; /* Charcoal instead of Navy */
   --secondary-foreground: 0 0% 98%;
-  --accent: 28 90% 15%;
-  --accent-foreground: 28 100% 90%;
+  --accent: 33 90% 15%;
+  --accent-foreground: 33 100% 90%;
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 0 0% 98%;
   --success: 142 76% 36%;
   --success-foreground: 0 0% 100%;
   --warning: 38 92% 50%;
   --warning-foreground: 0 0% 100%;
-  --ring: 28 100% 50%;
+  --ring: 33 100% 50%;
 }
 
 @layer base {
@@ -115,5 +115,5 @@
 /* Focus styles for form inputs */
 .form-input:focus, .form-select:focus, .form-textarea:focus {
   @apply border-primary;
-  box-shadow: 0 0 0 3px rgba(255, 122, 0, 0.2);
+  box-shadow: 0 0 0 3px rgba(255, 133, 0, 0.2);
 }
