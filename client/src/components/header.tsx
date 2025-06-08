@@ -3,7 +3,7 @@ import { useState } from "react";
 import { LoginModal } from "./login-modal";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
-import { User, LogOut, Shield, ClipboardList, Home, Settings } from "lucide-react";
+import { User, LogOut, Shield, ClipboardList, Home, Settings, UserCog } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useLocation } from "wouter";
 import { NotificationBell } from "./notifications";
@@ -62,7 +62,7 @@ export function Header() {
               </Link>
               {user?.role === "admin" && (
                 <Link to="/admin" className={navLinkClass("/admin")}>
-                  <Settings className="h-4 w-4 mr-2" />
+                  <UserCog className="h-4 w-4 mr-2" />
                   Admin
                 </Link>
               )}
