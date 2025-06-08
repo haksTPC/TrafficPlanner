@@ -56,9 +56,9 @@ export function Header() {
                 <ClipboardList className="h-4 w-4 mr-2" />
                 My Jobs
               </Link>
-              <Link to="/security" className={navLinkClass("/security")}>
-                <Shield className="h-4 w-4 mr-2" />
-                Security
+              <Link to="/settings" className={navLinkClass("/settings")}>
+                <Settings className="h-4 w-4 mr-2" />
+                Settings
               </Link>
               {user?.role === "admin" && (
                 <Link to="/admin" className={navLinkClass("/admin")}>

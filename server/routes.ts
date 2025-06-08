@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth } from "./auth";
-import { insertClientSchema, insertJobSchema, insertNotificationSchema, NotificationTypes } from "@shared/schema";
+import { insertClientSchema, insertJobSchema, insertNotificationSchema, NotificationTypes, updateUserProfileSchema, changePasswordSchema } from "@shared/schema";
+import bcrypt from "bcryptjs";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
@@ -232,6 +233,80 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.json(updatedJob);
     } catch (error) {
       console.error("Error updating job:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // User profile management routes
+  // Update user profile (email and phone)
+  app.put("/api/user/profile", async (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).send("Not authenticated");
+    
+    try {
+      const result = updateUserProfileSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ message: result.error.errors[0].message });
+      }
+      
+      const { email, phone } = result.data;
+      
+      // Check if email is already taken by another user
+      const existingUser = await storage.getUserByEmail(email);
+      if (existingUser && existingUser.id !== req.user.id) {
+        return res.status(400).json({ message: "Email is already in use" });
+      }
+      
+      const updatedUser = await storage.updateUserProfile(req.user.id, { email, phone });
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      return res.json({ 
+        id: updatedUser.id,
+        email: updatedUser.email,
+        phone: updatedUser.phone,
+        role: updatedUser.role
+      });
+    } catch (error) {
+      console.error("Error updating user profile:", error);
+      return res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
+  // Change user password
+  app.put("/api/user/password", async (req, res) => {
+    if (!req.isAuthenticated()) return res.status(401).send("Not authenticated");
+    
+    try {
+      const result = changePasswordSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ message: result.error.errors[0].message });
+      }
+      
+      const { currentPassword, newPassword } = result.data;
+      
+      // Verify current password
+      const user = await storage.getUser(req.user.id);
+      if (!user) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      const isCurrentPasswordValid = await bcrypt.compare(currentPassword, user.password);
+      if (!isCurrentPasswordValid) {
+        return res.status(400).json({ message: "Current password is incorrect" });
+      }
+      
+      // Hash new password
+      const hashedNewPassword = await bcrypt.hash(newPassword, 10);
+      
+      const updatedUser = await storage.changeUserPassword(req.user.id, hashedNewPassword);
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      return res.json({ message: "Password changed successfully" });
+    } catch (error) {
+      console.error("Error changing password:", error);
       return res.status(500).json({ message: "Internal server error" });
     }
   });
