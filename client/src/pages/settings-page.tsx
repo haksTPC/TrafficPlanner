@@ -179,6 +179,42 @@ export default function SettingsPage() {
                 </CardHeader>
                 <CardContent>
                   <form onSubmit={profileForm.handleSubmit(onProfileSubmit)} className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <Label htmlFor="firstName">
+                          First Name
+                        </Label>
+                        <Input
+                          id="firstName"
+                          type="text"
+                          {...profileForm.register("firstName")}
+                          placeholder="Enter your first name"
+                        />
+                        {profileForm.formState.errors.firstName && (
+                          <p className="text-sm text-destructive">
+                            {profileForm.formState.errors.firstName.message}
+                          </p>
+                        )}
+                      </div>
+                      
+                      <div className="space-y-2">
+                        <Label htmlFor="lastName">
+                          Last Name
+                        </Label>
+                        <Input
+                          id="lastName"
+                          type="text"
+                          {...profileForm.register("lastName")}
+                          placeholder="Enter your last name"
+                        />
+                        {profileForm.formState.errors.lastName && (
+                          <p className="text-sm text-destructive">
+                            {profileForm.formState.errors.lastName.message}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="email" className="flex items-center">
                         <Mail className="mr-2 h-4 w-4" />
@@ -200,17 +236,68 @@ export default function SettingsPage() {
                     <div className="space-y-2">
                       <Label htmlFor="phone" className="flex items-center">
                         <Phone className="mr-2 h-4 w-4" />
-                        Phone Number
+                        Mobile Number
                       </Label>
                       <Input
                         id="phone"
                         type="tel"
                         {...profileForm.register("phone")}
-                        placeholder="Enter your phone number"
+                        placeholder="Enter your mobile number"
                       />
                       {profileForm.formState.errors.phone && (
                         <p className="text-sm text-destructive">
                           {profileForm.formState.errors.phone.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="companyName">
+                        Company Name
+                      </Label>
+                      <Input
+                        id="companyName"
+                        type="text"
+                        {...profileForm.register("companyName")}
+                        placeholder="Enter your company name"
+                      />
+                      {profileForm.formState.errors.companyName && (
+                        <p className="text-sm text-destructive">
+                          {profileForm.formState.errors.companyName.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="abn">
+                        ABN (Australian Business Number)
+                      </Label>
+                      <Input
+                        id="abn"
+                        type="text"
+                        {...profileForm.register("abn")}
+                        placeholder="Enter your ABN"
+                      />
+                      {profileForm.formState.errors.abn && (
+                        <p className="text-sm text-destructive">
+                          {profileForm.formState.errors.abn.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="billingAddress">
+                        Billing Address
+                      </Label>
+                      <Input
+                        id="billingAddress"
+                        type="text"
+                        {...profileForm.register("billingAddress")}
+                        placeholder="Enter your billing address"
+                      />
+                      {profileForm.formState.errors.billingAddress && (
+                        <p className="text-sm text-destructive">
+                          {profileForm.formState.errors.billingAddress.message}
                         </p>
                       )}
                     </div>
