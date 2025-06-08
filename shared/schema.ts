@@ -150,4 +150,25 @@ export const NotificationTypes = {
 export const verifyTotpSchema = z.object({
   token: z.string().length(6, "Token must be 6 digits").regex(/^\d+$/, "Token must contain only numbers"),
 });
+
+// User profile update schemas
+export const updateUserProfileSchema = z.object({
+  email: z.string().email("Please enter a valid email address"),
+  phone: z.string().min(6, "Please enter a valid phone number"),
+});
+
+export const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1, "Current password is required"),
+  newPassword: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .regex(/^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/, "Password must contain at least one letter and one number"),
+  confirmPassword: z.string(),
+}).refine((data) => data.newPassword === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
+});
+
 export type VerifyTotpData = z.infer<typeof verifyTotpSchema>;
+export type UpdateUserProfileData = z.infer<typeof updateUserProfileSchema>;
+export type ChangePasswordData = z.infer<typeof changePasswordSchema>;

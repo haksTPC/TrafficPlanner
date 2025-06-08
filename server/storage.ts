@@ -12,6 +12,8 @@ export interface IStorage {
   getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, userData: Partial<User>): Promise<User | undefined>;
+  updateUserProfile(id: number, profileData: { email: string; phone: string }): Promise<User | undefined>;
+  changeUserPassword(id: number, hashedPassword: string): Promise<User | undefined>;
   getAdminUsers(): Promise<User[]>;
   
   // Client operations
@@ -82,7 +84,11 @@ export class MemStorage implements IStorage {
       id: this.currentUserId++,
       email: "admin@trafficplans.com.au",
       password: "$2b$10$iUX7KDAIqDf81zUQT.7aGew02VQ9t4VjFVNQhE1NcmwD99qiKj3d2", // password is "password"
+      phone: "+61 7 3333 4444",
       role: "admin",
+      twoFactorSecret: null,
+      twoFactorEnabled: false,
+      currentChallenge: null,
       createdAt: new Date(),
       updatedAt: new Date()
     };
@@ -93,7 +99,11 @@ export class MemStorage implements IStorage {
       id: this.currentUserId++,
       email: "user@example.com",
       password: "$2b$10$iUX7KDAIqDf81zUQT.7aGew02VQ9t4VjFVNQhE1NcmwD99qiKj3d2", // password is "password"
+      phone: "+61 4 5555 6666",
       role: "user",
+      twoFactorSecret: null,
+      twoFactorEnabled: false,
+      currentChallenge: null,
       createdAt: new Date(),
       updatedAt: new Date()
     };
@@ -215,7 +225,9 @@ export class MemStorage implements IStorage {
       twoFactorSecret: null,
       twoFactorEnabled: false,
       currentChallenge: null,
-      role: insertUser.role || "user"
+      role: insertUser.role || "user",
+      createdAt: new Date(),
+      updatedAt: new Date()
     };
     this.users.set(id, user);
     return user;
@@ -232,6 +244,33 @@ export class MemStorage implements IStorage {
     if (!user) return undefined;
     
     const updatedUser = { ...user, ...userData };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  async updateUserProfile(id: number, profileData: { email: string; phone: string }): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updatedUser = { 
+      ...user, 
+      email: profileData.email,
+      phone: profileData.phone,
+      updatedAt: new Date()
+    };
+    this.users.set(id, updatedUser);
+    return updatedUser;
+  }
+
+  async changeUserPassword(id: number, hashedPassword: string): Promise<User | undefined> {
+    const user = this.users.get(id);
+    if (!user) return undefined;
+    
+    const updatedUser = { 
+      ...user, 
+      password: hashedPassword,
+      updatedAt: new Date()
+    };
     this.users.set(id, updatedUser);
     return updatedUser;
   }
