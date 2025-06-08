@@ -51,7 +51,12 @@ export default function SettingsPage() {
     resolver: zodResolver(updateUserProfileSchema),
     defaultValues: {
       email: user?.email || "",
+      firstName: user?.firstName || "",
+      lastName: user?.lastName || "",
       phone: user?.phone || "",
+      companyName: user?.companyName || "",
+      abn: user?.abn || "",
+      billingAddress: user?.billingAddress || "",
     }
   });
 

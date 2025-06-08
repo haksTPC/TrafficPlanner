@@ -6,7 +6,12 @@ export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),
   password: text("password").notNull(),
+  firstName: text("first_name").default(""),
+  lastName: text("last_name").default(""),
   phone: text("phone").default(""),
+  companyName: text("company_name").default(""),
+  abn: text("abn").default(""),
+  billingAddress: text("billing_address").default(""),
   twoFactorSecret: text("two_factor_secret"),
   twoFactorEnabled: boolean("two_factor_enabled").default(false),
   currentChallenge: text("current_challenge"),
@@ -70,7 +75,12 @@ export const notifications = pgTable("notifications", {
 export const insertUserSchema = createInsertSchema(users).pick({
   email: true,
   password: true,
+  firstName: true,
+  lastName: true,
   phone: true,
+  companyName: true,
+  abn: true,
+  billingAddress: true,
   role: true,
 });
 
@@ -154,7 +164,12 @@ export const verifyTotpSchema = z.object({
 // User profile update schemas
 export const updateUserProfileSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
+  firstName: z.string().min(1, "First name is required"),
+  lastName: z.string().min(1, "Last name is required"),
   phone: z.string().min(6, "Please enter a valid phone number"),
+  companyName: z.string().min(1, "Company name is required"),
+  abn: z.string().min(1, "ABN is required"),
+  billingAddress: z.string().min(1, "Billing address is required"),
 });
 
 export const changePasswordSchema = z.object({

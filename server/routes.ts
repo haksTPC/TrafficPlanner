@@ -248,7 +248,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: result.error.errors[0].message });
       }
       
-      const { email, phone } = result.data;
+      const { email, firstName, lastName, phone, companyName, abn, billingAddress } = result.data;
       
       // Check if email is already taken by another user
       const existingUser = await storage.getUserByEmail(email);
@@ -256,7 +256,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "Email is already in use" });
       }
       
-      const updatedUser = await storage.updateUserProfile(req.user.id, { email, phone });
+      const updatedUser = await storage.updateUserProfile(req.user.id, { 
+        email, 
+        firstName, 
+        lastName, 
+        phone, 
+        companyName, 
+        abn, 
+        billingAddress 
+      });
       if (!updatedUser) {
         return res.status(404).json({ message: "User not found" });
       }
@@ -264,7 +272,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       return res.json({ 
         id: updatedUser.id,
         email: updatedUser.email,
+        firstName: updatedUser.firstName,
+        lastName: updatedUser.lastName,
         phone: updatedUser.phone,
+        companyName: updatedUser.companyName,
+        abn: updatedUser.abn,
+        billingAddress: updatedUser.billingAddress,
         role: updatedUser.role
       });
     } catch (error) {

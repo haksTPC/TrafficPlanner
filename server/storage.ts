@@ -248,14 +248,19 @@ export class MemStorage implements IStorage {
     return updatedUser;
   }
 
-  async updateUserProfile(id: number, profileData: { email: string; phone: string }): Promise<User | undefined> {
+  async updateUserProfile(id: number, profileData: { email: string; firstName: string; lastName: string; phone: string; companyName: string; abn: string; billingAddress: string }): Promise<User | undefined> {
     const user = this.users.get(id);
     if (!user) return undefined;
     
     const updatedUser = { 
       ...user, 
       email: profileData.email,
+      firstName: profileData.firstName,
+      lastName: profileData.lastName,
       phone: profileData.phone,
+      companyName: profileData.companyName,
+      abn: profileData.abn,
+      billingAddress: profileData.billingAddress,
       updatedAt: new Date()
     };
     this.users.set(id, updatedUser);
